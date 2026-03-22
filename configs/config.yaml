@@ -1,0 +1,146 @@
+clickhouse:
+  host: localhost
+  port: 8443
+  database: logs_db
+  user: user
+  password: password
+  table: app_logs_v16
+  secure: true
+  tls_skip_verify: true
+ # tls_ca_file: ""
+  tls_pfx_file: client.pfx
+  tls_pfx_password: "qwe123"
+
+defaults:
+  batch_size: 1000
+  workers: 4
+
+blocks:
+  - project_code: AXDP
+    count: 50000
+    batch_size: 500
+    fields:
+      localTime:    "$(CURRENT_TIMESTAMP)"
+      risCode:      "131"
+      appType:      "$(one_of:NET,JAVA,GO)"
+      level:        "$(one_of:INFO,INFO,INFO,ERROR,WARNING,DEBUG)"
+      appName:      "$(one_of:axdp-client-api,axdp-ldm-streamer,axdp-gateway)"
+      levelInt:     "$(num:0to500)"
+      text:         "$(random_text_100)"
+      namespace:    "dk5-axdp01-axdp-dev1-1"
+      source_type:  "$(one_of:k8s,docker,host)"
+      hostAddress:  "$(random_ip)"
+      hostName:     "$(random_text_pod_20)"
+      podName:      "$(random_text_pod_20)"
+      traceId:      "$(uuid)"
+      eventId:      "$(uuid)"
+      messageId:    "$(uuid)"
+      callId:       "$(uuid)"
+      spanId:       "$(random_hex_16)"
+      requestId:    "$(uuid)"
+      tslgMdc:      '{"requestId":"$(uuid)","userId":"$(num:1000to9999)"}'
+      mainAttributes:
+        loggerName:   "com.example.axdp.Service"
+        threadName:   "$(num:1to200)"
+        callerMethod: "$(one_of:processRequest,handleEvent,sendResponse,readData,writeLog)"
+        callerClass:  "$(one_of:AxdpController,EventHandler,GatewayService,LdmStreamer)"
+      intAttributes:
+        responseTimeMs: "$(num:1to5000)"
+        statusCode:     "$(one_of:200,200,200,200,400,404,500)"
+        retryCount:     "$(num:0to3)"
+
+  - project_code: AUQR
+    count: 10000
+    batch_size: 1000
+    fields:
+      localTime:   "$(CURRENT_TIMESTAMP-1DAY)"
+      risCode:     "$(one_of:200,201,202)"
+      appType:     "JAVA"
+      level:       "$(one_of:ERROR,ERROR,WARN,INFO)"
+      appName:     "$(one_of:my-service,data-processor,event-consumer)"
+      levelInt:    "$(num:400to599)"
+      text:        "$(random_text_error_200)"
+      stack:       "$(random_text_200)"
+      namespace:   "$(one_of:prod-ns,staging-ns,dev-ns)"
+      source_type: "k8s"
+      hostAddress: "$(random_ip)"
+      podName:     "$(random_word_3)"
+      traceId:     "$(uuid)"
+      eventId:     "$(uuid)"
+      environment: "$(one_of:production,staging,development)"
+      error:       "$(random_text_error_150)"
+      tslgMdc:     '{"env":"prod","traceId":"$(random_hex_32)"}'
+      mainAttributes:
+        loggerName:   "com.example.proj2.ErrorHandler"
+        threadName:   "$(num:1to50)"
+        callerMethod: "$(one_of:handleError,processException,logFailure)"
+      intAttributes:
+        responseTimeMs: "$(num:500to30000)"
+        errorCode:      "$(num:1000to9999)"
+      idAttributes:
+        correlationId: "$(uuid)"
+        sessionId:     "$(random_hex_24)"
+  - project_code: AUQR
+    count: 10000
+    batch_size: 1000
+    fields:
+      localTime:   "$(CURRENT_TIMESTAMP-1DAY)"
+      risCode:     "$(one_of:200,201,202)"
+      appType:     "JAVA"
+      level:       "$(one_of:ERROR,ERROR,WARN,INFO)"
+      appName:     "$(one_of:my-service,data-processor,event-consumer)"
+      levelInt:    "$(num:400to599)"
+      text:        "$(random_text_error_200)"
+      stack:       "$(random_text_200)"
+      namespace:   "$(one_of:prod-ns,staging-ns,dev-ns)"
+      source_type: "k8s"
+      hostAddress: "$(random_ip)"
+      podName:     "$(random_word_3)"
+      traceId:     "$(uuid)"
+      eventId:     "$(uuid)"
+      environment: "$(one_of:production,staging,development)"
+      error:       "$(random_text_error_150)"
+      tslgMdc:     '{"env":"prod","traceId":"$(random_hex_32)"}'
+      mainAttributes:
+        loggerName:   "com.example.proj2.ErrorHandler"
+        threadName:   "$(num:1to50)"
+        callerMethod: "$(one_of:handleError,processException,logFailure)"
+        ololo: "123"
+        ss: "12"
+      intAttributes:
+        responseTimeMs: "$(num:500to30000)"
+        errorCode:      "$(num:1000to9999)"
+      idAttributes:
+        correlationId: "$(uuid)"
+        sessionId:     "$(random_hex_24)"
+        rm: 1254324654aaa
+
+  - project_code: TSLG
+    count: 5000
+    batch_size: 500
+    fields:
+      localTime:   "$(CURRENT_TIMESTAMP-2H)"
+      risCode:     "999"
+      appType:     "$(one_of:GO,NET)"
+      level:       "$(one_of:DEBUG,INFO,INFO,TRACE)"
+      appName:     "$(one_of:demo-api,demo-worker)"
+      levelInt:    "$(num:0to100)"
+      text:        "$(random_word_10)"
+      namespace:   "demo-namespace"
+      source_type: "docker"
+      hostAddress: "$(random_ip)"
+      hostName:    "$(random_text_16)"
+      podName:     "demo-$(seq)-pod"
+      traceId:     "$(uuid)"
+      spanId:      "$(random_hex_16)"
+      messageId:   "$(uuid)"
+      tslgMdc:     '{"seq":"$(seq)","worker":"$(num:1to8)"}'
+      mainAttributes:
+        loggerName: "com.demo.Worker"
+        threadName: "$(num:1to16)"
+      intAttributes:
+        queueDepth:     "$(num:0to1000)"
+        processingTime: "$(num:1to200)"
+      resourcesAttributes:
+        cpu:    "$(num:0to100)"
+        memory: "$(num:64to4096)"
